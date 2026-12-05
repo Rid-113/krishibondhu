@@ -1,0 +1,67 @@
+name: Build Kotlin Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "native-v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android build platform
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Validate website URL
+        shell: bash
+        run: |
+          if [[ -z "${WEB_APP_URL}" || "${WEB_APP_URL}" != https://* ]]; then
+            echo "Set the WEB_APP_URL repository variable to the deployed HTTPS website URL."
+            exit 1
+          fi
+        env:
+          WEB_APP_URL: ${{ vars.WEB_APP_URL }}
+
+      - name: Build installable APK
+        run: gradle --no-daemon -p android-native :app:assembleDebug -PkrishibondhuWebUrl="${WEB_APP_URL}"
+        env:
+          WEB_APP_URL: ${{ vars.WEB_APP_URL }}
+
+      - name: Prepare APK
+        run: cp android-native/app/build/outputs/apk/debug/app-debug.apk android-native/app/build/outputs/apk/debug/krishibondhu.apk
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: krishibondhu-kotlin-apk
+          path: android-native/app/build/outputs/apk/debug/krishibondhu.apk
+          if-no-files-found: error
+
+      - name: Publish APK release
+        if: startsWith(github.ref, 'refs/tags/native-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Krishibondhu Android ${{ github.ref_name }}
+          generate_release_notes: true
+          files: android-native/app/build/outputs/apk/debug/krishibondhu.apk
