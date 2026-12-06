@@ -103,7 +103,7 @@ Vercel will deploy the website and API functions from a GitHub repository.
    | `SUPABASE_URL` | Supabase Project URL | No |
    | `SUPABASE_SERVICE_ROLE_KEY` | Supabase service-role secret | **Yes; server only** |
    | `GEMINI_API_KEY` | Google AI Studio API key | **Yes; server only** |
-   | `EXPO_PUBLIC_EXPO_ANDROID_URL` | Expo EAS preview build install page | No; public link |
+   | `EXPO_PUBLIC_EXPO_ANDROID_URL` | Direct URL to the Expo APK file, such as a public GitHub Release asset | No; public link |
    | `EXPO_PUBLIC_NATIVE_ANDROID_URL` | Public GitHub Release APK link (add after publishing it) | No; public link |
 
    The Gemini key is needed only for AI crop photo checks. Create one at [Google AI Studio API keys](https://aistudio.google.com/apikey). Google's free quota and terms can change.
@@ -164,19 +164,39 @@ Keep the first admin account secure. Do not assign the admin role during public 
 4. Start an Android preview build:
 
    ```powershell
-   npx eas-cli@latest build --platform android --profile preview --environment preview
+   npx eas-cli@latest build --platform android --profile preview
    ```
 
 5. When EAS finishes, open its build link and download/install the Android artifact. EAS free build allowances and limits may change. Publishing on Google Play requires a paid developer account.
-6. Copy the EAS build's public install page URL. In Vercel, set `EXPO_PUBLIC_EXPO_ANDROID_URL` to that URL and redeploy. This enables Download option 1 on the website.
+6. Publish the Expo APK as a direct GitHub download:
+   1. On the completed EAS build page, download the `.apk` file. Rename it `krishibondhu-expo.apk` and keep the `.apk` extension.
+   2. Open your GitHub repository and select **Releases → Draft a new release**.
+   3. In **Choose a tag**, enter `expo-v1.0.0`, choose **Create new tag**, and select your default branch as the target. The `expo-` tag does not trigger the separate Kotlin APK workflow.
+   4. Enter a release title, such as `Krishibondhu Expo Android v1.0.0`. Drag `krishibondhu-expo.apk` into the release's **Attach binaries** area, then select **Publish release**.
+   5. Keep the GitHub repository public so visitors can download the APK without signing in. The direct asset URL is `https://github.com/OWNER/REPOSITORY/releases/download/expo-v1.0.0/krishibondhu-expo.apk`.
+   6. Add the direct APK URL to Vercel:
+      1. Sign in to Vercel and open the project that serves your Krishibondhu website.
+      2. Open **Settings → Environment Variables**, then choose **Add New**.
+      3. Enter `EXPO_PUBLIC_EXPO_ANDROID_URL` as the **Key**. Paste the direct GitHub Release asset URL from the previous step as the **Value**, for example `https://github.com/OWNER/REPOSITORY/releases/download/expo-v1.0.0/krishibondhu-expo.apk`.
+      4. Select **Production**. Also select **Preview** if you want preview deployments to use the download link. The **Note** field is optional.
+      5. This is a public download URL, not a secret. If Vercel asks whether it is sensitive, leave it as a normal/plain-text value.
+      6. Save the variable. Open **Deployments**, find the latest Production deployment, select its **⋯** menu, and choose **Redeploy**. Confirm and wait for the deployment to finish.
+      7. Open the production website and test **Download Expo app**. It should download `krishibondhu-expo.apk`. For a later APK version, publish a new tag and update this Vercel value.
 
 ### Build the separate Kotlin APK
 
 The Kotlin app is a small native Android shell around the same website, so it shares the same accounts and backend without duplicating features.
 
-1. Push the project to GitHub as in Step 4, then open the repository **Settings → Secrets and variables → Actions → Variables**.
+1. Push the project to GitHub as in Step 4. In the repository's **Code** tab, confirm the default branch contains `.github/workflows/native-android-apk.yml`; GitHub cannot list a workflow that exists only on your computer. Then open **Settings → Secrets and variables → Actions → Variables**.
 2. Add a repository variable named `WEB_APP_URL` containing your Vercel HTTPS URL, such as `https://krishibondhu.vercel.app`.
-3. Open **Actions → Build Kotlin Android APK → Run workflow**. Download the `krishibondhu-kotlin-apk` artifact from the completed workflow to test-install it.
+3. Run the Kotlin APK workflow manually to build a test APK:
+   1. In the GitHub repository, click the **Actions** tab. If GitHub asks to enable Actions for the repository, enable them.
+   2. In the left sidebar, select **All workflows** if needed, then select **Build Kotlin Android APK**.
+   3. Click **Run workflow**. Select the branch containing the workflow (usually the default branch), then click the green **Run workflow** button.
+   4. Click the new run at the top of the list and wait for it to finish. A green check means it succeeded; if it fails, open the run and inspect the first failed step.
+   5. In the completed run's **Artifacts** section, click `krishibondhu-kotlin-apk` to download it. Extract the downloaded ZIP; the APK inside can be installed on an Android device for testing.
+   
+   This manual run creates a downloadable test artifact. To publish a public release, continue with the tag steps below.
 4. To publish a public download, create and push a tag from the VS Code terminal:
 
    ```powershell
@@ -185,13 +205,21 @@ The Kotlin app is a small native Android shell around the same website, so it sh
    ```
 
 5. After the workflow finishes, confirm the repository's GitHub Release contains `krishibondhu.apk`. The GitHub repository must be public for unauthenticated downloads.
-6. Copy the release asset URL, usually `https://github.com/YOUR-USERNAME/krishibondhu/releases/latest/download/krishibondhu.apk`. In Vercel, set `EXPO_PUBLIC_NATIVE_ANDROID_URL` to this URL and redeploy. This enables Download option 2.
+6. Set `EXPO_PUBLIC_NATIVE_ANDROID_URL` in Vercel to the direct asset URL for the release tag you created, for example `https://github.com/YOUR-USERNAME/krishibondhu/releases/download/native-v1.0.0/krishibondhu.apk`, then redeploy. This enables Download option 2. Update the URL when you publish a later APK version.
 
 The Kotlin workflow currently produces a debug-signed APK for direct testing/sideloading, not a Play Store production release. The native APK loads the Vercel website, so its `WEB_APP_URL` must be set to your real deployed domain.
 
 ## Common issues
 
+- **“Build Kotlin Android APK” is missing from the Actions sidebar:** Confirm `.github/workflows/native-android-apk.yml` is committed and pushed to the repository's default branch. Also check **Settings → Actions → General** to ensure GitHub Actions are enabled.
+- **Kotlin workflow fails at “Set up Android SDK” with “Failed to find package 'tools'”:** Update and push the workflow version that uses `android-actions/setup-android@v4`; the old version requests a removed SDK package. Then rerun the workflow. Node.js runtime deprecation annotations alone are warnings, not the build failure.
 - **“Connect Supabase” or configuration errors:** Check the two Supabase public values in `.env`; restart `npx expo start` after editing it.
+- **“Email rate limit exceeded” during signup:**
+  1. Stop retrying sign-up and wait for Supabase's built-in email limit to reset.
+  2. In Supabase, open **Authentication → Users** and check whether the address already has an account. Check its inbox and spam folder before trying again.
+  3. For a new test account only, open **Authentication → Sign In / Providers → Email** and temporarily turn off **Confirm email**. Try one test sign-up, then turn email confirmation back on before launch.
+  4. For ongoing email confirmations, configure a verified sender and custom SMTP provider in Supabase's **Authentication → Emails → SMTP Settings**. Follow the provider's instructions and check its sending limits; free tiers may be limited.
+  5. Supabase Auth changes do not require a Vercel redeploy. Only redeploy when you change Vercel environment variables.
 - **Android cannot reach the server:** Set `EXPO_PUBLIC_API_BASE_URL` to the deployed Vercel URL, not `localhost`, and restart/rebuild the app.
 - **Admin users or AI check returns an error:** In Vercel, check `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and (for AI) `GEMINI_API_KEY`; redeploy after changing them.
 - **AI quota error:** Gemini's free quota is limited. Try later or review the key and quota in Google AI Studio.
