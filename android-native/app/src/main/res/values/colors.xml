@@ -1,0 +1,12 @@
+<resources>
+    <color name="brand_background">#F8F9F4</color>
+    <color name="app_surface">#FAFDF7</color>
+    <color name="brand_forest">#1B5E20</color>
+    <color name="brand_leaf">#2E7D32</color>
+    <color name="brand_sprout">#E8F5E9</color>
+    <color name="brand_harvest">#F9A825</color>
+    <color name="brand_ink">#1E2923</color>
+    <color name="brand_muted">#64748B</color>
+    <color name="brand_border">#E2E8F0</color>
+    <color name="brand_white">#FFFFFF</color>
+</resources>

@@ -2,7 +2,7 @@
 
 Krishibondhu includes an Expo app for Android and web, plus a separate Kotlin Android app that wraps the same deployed website. It includes English/Bangla UI, Supabase email/password accounts, crop and farmer-guide content, live Dhaka weather (Open-Meteo), sample market prices, admin-managed news and rates, a role-protected admin dashboard, and a Gemini-powered crop photo assessment endpoint.
 
-The website shows two Android download options. Configure `EXPO_PUBLIC_EXPO_ANDROID_URL` with the Expo EAS preview build link and `EXPO_PUBLIC_NATIVE_ANDROID_URL` with the public Kotlin APK release asset URL to enable both downloads. See [guide.md](./guide.md) for the beginner-friendly setup and [android-native/README.md](./android-native/README.md) for the Kotlin APK workflow.
+The website shows two Android download options. Configure `EXPO_PUBLIC_EXPO_ANDROID_URL` with the direct URL to the Expo APK file (for example, a public GitHub Release asset) and `EXPO_PUBLIC_NATIVE_ANDROID_URL` with the public Kotlin APK release asset URL to enable both downloads. See [guide.md](./guide.md) for the beginner-friendly setup and [android-native/README.md](./android-native/README.md) for the Kotlin APK workflow.
 
 ## What is live vs. sample
 

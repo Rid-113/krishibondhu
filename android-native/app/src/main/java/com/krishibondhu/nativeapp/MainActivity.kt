@@ -3,7 +3,6 @@ package com.krishibondhu.nativeapp
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -32,12 +31,12 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = Color.rgb(245, 248, 242)
-        window.navigationBarColor = Color.rgb(245, 248, 242)
+        window.statusBarColor = getColor(R.color.app_surface)
+        window.navigationBarColor = getColor(R.color.app_surface)
 
         val container = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.rgb(245, 248, 242))
+            setBackgroundColor(getColor(R.color.app_surface))
             setOnApplyWindowInsetsListener { view, insets ->
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                     val systemBars = insets.getInsets(WindowInsets.Type.systemBars())
@@ -50,8 +49,8 @@ class MainActivity : Activity() {
         progressBar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
             isIndeterminate = false
             max = 100
-            progressTintList = android.content.res.ColorStateList.valueOf(Color.rgb(32, 118, 75))
-            progressBackgroundTintList = android.content.res.ColorStateList.valueOf(Color.rgb(226, 235, 225))
+            progressTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.brand_leaf))
+            progressBackgroundTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.brand_sprout))
         }
         container.addView(progressBar, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
@@ -66,7 +65,7 @@ class MainActivity : Activity() {
         ))
 
         webView = WebView(this)
-        webView.setBackgroundColor(Color.rgb(245, 248, 242))
+        webView.setBackgroundColor(getColor(R.color.app_surface))
         webView.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
@@ -160,19 +159,19 @@ class MainActivity : Activity() {
     private fun createErrorView(): View {
         val retry = Button(this).apply {
             text = "Try again"
-            setTextColor(Color.WHITE)
-            setBackgroundColor(Color.rgb(32, 118, 75))
+            setTextColor(getColor(R.color.brand_white))
+            setBackgroundColor(getColor(R.color.brand_leaf))
             setOnClickListener { webView.reload() }
         }
         return LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             setPadding(dp(28), dp(28), dp(28), dp(28))
-            setBackgroundColor(Color.rgb(245, 248, 242))
+            setBackgroundColor(getColor(R.color.app_surface))
             addView(TextView(this@MainActivity).apply {
                 text = "Krishibondhu could not connect. Check your internet connection and try again."
                 textSize = 17f
-                setTextColor(Color.rgb(45, 70, 52))
+                setTextColor(getColor(R.color.brand_ink))
                 gravity = Gravity.CENTER
             })
             addView(retry, LinearLayout.LayoutParams(

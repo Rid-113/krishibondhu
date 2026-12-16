@@ -43,3 +43,6 @@ yarn-error.*
 android-native/.gradle/
 android-native/local.properties
 android-native/**/build/
+
+# private reference materials
+/private/

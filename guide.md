@@ -205,7 +205,13 @@ The Kotlin app is a small native Android shell around the same website, so it sh
    ```
 
 5. After the workflow finishes, confirm the repository's GitHub Release contains `krishibondhu.apk`. The GitHub repository must be public for unauthenticated downloads.
-6. Set `EXPO_PUBLIC_NATIVE_ANDROID_URL` in Vercel to the direct asset URL for the release tag you created, for example `https://github.com/YOUR-USERNAME/krishibondhu/releases/download/native-v1.0.0/krishibondhu.apk`, then redeploy. This enables Download option 2. Update the URL when you publish a later APK version.
+6. Connect the Kotlin APK download to the website:
+   1. On GitHub, open the release created by the `native-v1.0.0` tag and scroll to **Assets**.
+   2. Confirm `krishibondhu.apk` is listed. Right-click it and choose **Copy link address**. The direct URL should look like `https://github.com/YOUR-USERNAME/krishibondhu/releases/download/native-v1.0.0/krishibondhu.apk`; it must contain `/releases/download/`, not `/releases/tag/`.
+   3. Open your Krishibondhu project in Vercel, then choose **Settings → Environment Variables → Add New**.
+   4. Enter `EXPO_PUBLIC_NATIVE_ANDROID_URL` as the **Key** and paste the copied asset URL as the **Value**. The **Note** field is optional. Select **Production** (and **Preview** if needed); this is a public link, not a secret.
+   5. Save the variable. Open **Deployments**, find the latest Production deployment, select **⋯ → Redeploy**, and confirm.
+   6. After the deployment is ready, test **Download APK** on the website. Update this Vercel value whenever you publish a later APK version.
 
 The Kotlin workflow currently produces a debug-signed APK for direct testing/sideloading, not a Play Store production release. The native APK loads the Vercel website, so its `WEB_APP_URL` must be set to your real deployed domain.
 

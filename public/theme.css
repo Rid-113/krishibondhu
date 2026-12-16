@@ -1,0 +1,97 @@
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/plus-jakarta-sans-400.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/plus-jakarta-sans-700.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("/fonts/plus-jakarta-sans-800.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Hind Siliguri";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/hind-siliguri-400.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Hind Siliguri";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/hind-siliguri-700.ttf") format("truetype");
+}
+
+:root {
+  color-scheme: light;
+  --kb-forest: #1b5e20;
+  --kb-leaf: #2e7d32;
+  --kb-sprout: #e8f5e9;
+  --kb-harvest: #f9a825;
+  --kb-cream: #fafdf7;
+  --kb-ink: #1e2923;
+  --kb-muted: #64748b;
+  --kb-border: #e2e8f0;
+  --kb-radius-card: 1rem;
+  --kb-radius-control: 0.75rem;
+  --kb-shadow-card: 0 12px 32px rgb(30 41 35 / 8%);
+  --kb-space-section: 4rem;
+  --kb-hero: #022c22;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: #f8fafc;
+  color: var(--kb-ink);
+  font-family: "Plus Jakarta Sans", "Hind Siliguri", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+html[lang="en"] #root *,
+html:not([lang="bn"]) #root * {
+  font-family: "Plus Jakarta Sans", "Hind Siliguri", sans-serif !important;
+}
+
+html[lang="bn"] #root * {
+  font-family: "Hind Siliguri", "Plus Jakarta Sans", sans-serif !important;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

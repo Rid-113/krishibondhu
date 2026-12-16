@@ -1,0 +1,8 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/brand_background" />
+    <item>
+        <bitmap
+            android:gravity="center"
+            android:src="@drawable/krishibondhu_logo" />
+    </item>
+</layer-list>
